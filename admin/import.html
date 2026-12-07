@@ -449,6 +449,7 @@ const MOVEMBER_BRACELET_SKUS=new Set(["BR-A0005-1","BR-A0005-2","BR-A0005-3","BR
 function resolveProductBrand(rawSku) {
   const sku=clean(rawSku).toUpperCase();
   if(MOVEMBER_BRACELET_SKUS.has(sku)||/^MV-[A-Z0-9]+(?:-[A-Z0-9]+)+$/.test(sku))return "Movember";
+  if(/^PG-[A-Z0-9]+(?:-[A-Z0-9]+)+$/.test(sku))return "Pagani Gear";
   if(/^38-[A-Z0-9]+(?:-[A-Z0-9]+)+$/.test(sku)||sku==="8-6898-105")return "FILA";
   throw new Error("SKU ยังไม่กำหนดแบรนด์: "+sku+" — กรุณาแจ้งผู้ดูแลเพื่อเพิ่มในทะเบียนสินค้า ก่อนนำเข้า CSV");
 }
