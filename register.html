@@ -131,6 +131,10 @@ body[data-brand-scope="movember"] .brand-hero{grid-template-columns:1fr;backgrou
 body[data-brand-scope="movember"] .hero-photo-wrap,body[data-brand-scope="movember"] .promo,body[data-brand-scope="movember"] .auth-card,body[data-brand-scope="movember"] .aside{display:none}
 body[data-brand-scope="mixed"] .brand-hero{background:linear-gradient(125deg,#fbfcff,#fdf6f3);grid-template-columns:1fr}
 body[data-brand-scope="mixed"] .hero-photo-wrap{display:none}
+body[data-brand-scope="pagani"] .brand-hero,body[data-brand-scope="multi-no-fila"] .brand-hero{grid-template-columns:1fr;background:linear-gradient(125deg,#f8fafc,#e7edf4)}
+body[data-brand-scope="pagani"] .hero-photo-wrap,body[data-brand-scope="multi-no-fila"] .hero-photo-wrap{display:none}
+body[data-brand-scope="pagani"] .promo,body[data-brand-scope="pagani"] .auth-card,body[data-brand-scope="pagani"] .aside,body[data-brand-scope="multi-no-fila"] .promo,body[data-brand-scope="multi-no-fila"] .auth-card,body[data-brand-scope="multi-no-fila"] .aside{display:none}
+body[data-brand-scope="pagani"] .brand-identity img,body[data-brand-scope="pagani"] .brand-divider,body[data-brand-scope="multi-no-fila"] .brand-identity img,body[data-brand-scope="multi-no-fila"] .brand-divider{display:none}
 
 </style>
 </head>
@@ -140,7 +144,7 @@ body[data-brand-scope="mixed"] .hero-photo-wrap{display:none}
 <a class="nav-link" href="/">ตรวจสอบประกัน ↗</a>
 </div></header>
 <main>
-<section class="brand-hero" aria-label="FILA Watches warranty registration">
+<section class="brand-hero" aria-label="Westime Thailand warranty registration">
 <div class="hero-copy"><div class="eyebrow" id="hero-eyebrow">— &nbsp; บริการหลังการขาย</div>
 <h1>ลงทะเบียนรับประกัน</h1>
 <p class="intro">เพียงใช้เลขคำสั่งซื้อจาก TikTok Shop เพื่อดูข้อมูลสินค้าและลงทะเบียนรับประกันกับ Westime Thailand</p>
@@ -202,6 +206,10 @@ body[data-brand-scope="mixed"] .hero-photo-wrap{display:none}
   <strong id="movember-heading">MOVEMBER</strong>
   <p>นาฬิกาและสร้อยข้อมือ MOVEMBER ที่จำหน่ายโดย Westime Thailand รับประกัน 1 ปีนับจากวันที่ซื้อ ตามเงื่อนไขการรับประกันของร้าน โดยแยกประเภทสินค้าตาม SKU</p>
 </section>
+<section class="brand-scope-note" id="pagani-panel" hidden aria-labelledby="pagani-heading">
+  <strong id="pagani-heading">PAGANI GEAR</strong>
+  <p>นาฬิกา PAGANI GEAR ที่จำหน่ายโดย Westime Thailand รับประกัน 1 ปีนับจากวันที่ซื้อ ตามเงื่อนไขการรับประกันของแบรนด์และร้านค้า</p>
+</section>
 <div class="aside"><strong>ดูแลโดย Westime Thailand</strong><h2>รับประกัน 1 ปี</h2><p>นับจากวันที่สั่งซื้อ</p><hr>
 <h3>ความคุ้มครอง</h3><div class="detail-panel">✓ กลไกและการทำงานของนาฬิกา<br>✓ ความผิดพลาดจากการผลิต<br>✓ แบตเตอรี่ ภายใต้เงื่อนไขการรับประกัน</div><hr>
 <h3 class="exclusions">สิ่งที่ไม่ครอบคลุม</h3><div class="detail-panel caution">× กระจกแตก<br>× สายสึกหรอตามการใช้งาน<br>× น้ำเข้าจากการใช้งานไม่ถูกต้อง<br>× ความเสียหายจากอุบัติเหตุ</div></div>
@@ -228,6 +236,7 @@ function requestUuid(){if(typeof crypto.randomUUID==="function")return crypto.ra
 async function callApi(action,data){const response=await fetch(API,{method:"POST",mode:"cors",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json","apikey":APP_KEY},body:JSON.stringify(Object.assign({action},data))});const result=await response.json().catch(()=>({}));if(!response.ok||result.ok!==true)throw new Error(result.message||"ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่");return result}
 function productBrand(item){
  const brand=clean(item.brand).toLowerCase(),sku=clean(item.sku||item.external_sku).toUpperCase();
+ if(brand==="pagani gear"||/^PG-[A-Z0-9]+(?:-[A-Z0-9]+)+$/.test(sku))return "PAGANI GEAR";
  if(brand==="movember"||/^MV-/.test(sku)||["BR-A0005-1","BR-A0005-2","BR-A0005-3","BR-A0036-2"].includes(sku))return "MOVEMBER";
  if(brand==="fila"||/^38-/.test(sku)||sku==="8-6898-105")return "FILA";
  return "Westime Thailand";
@@ -238,11 +247,12 @@ function productUnit(item){
 function productTitle(item){return [productBrand(item),item.model||item.productName||"สินค้า",item.color||""].filter(Boolean).join(" · ")}
 function updateBrandScope(data){
  const products=[...(Array.isArray(data.items)?data.items:[]),...(Array.isArray(data.registered)?data.registered:[])];
- const brands=new Set(products.map(productBrand).filter(x=>x==="FILA"||x==="MOVEMBER"));
- const scope=brands.size===2?"mixed":brands.has("MOVEMBER")?"movember":"fila";
+ const brands=new Set(products.map(productBrand).filter(x=>["FILA","MOVEMBER","PAGANI GEAR"].includes(x)));
+ const scope=brands.has("FILA")?(brands.size>1?"mixed":"fila"):brands.size>1?"multi-no-fila":brands.has("PAGANI GEAR")?"pagani":brands.has("MOVEMBER")?"movember":"fila";
  document.body.dataset.brandScope=scope;
- byId("movember-panel").hidden=scope==="fila";
- byId("hero-eyebrow").textContent=scope==="movember"?"— MOVEMBER · บริการหลังการขาย":scope==="mixed"?"— FILA & MOVEMBER · บริการหลังการขาย":"— บริการหลังการขาย";
+ byId("movember-panel").hidden=!brands.has("MOVEMBER");
+ byId("pagani-panel").hidden=!brands.has("PAGANI GEAR");
+ byId("hero-eyebrow").textContent=brands.size?"— "+Array.from(brands).join(" & ")+" · บริการหลังการขาย":"— บริการหลังการขาย";
 }
 function makeRegistered(data){
  const arr=Array.isArray(data)?data:[];el.existing.hidden=arr.length===0;el.existingList.replaceChildren();
@@ -261,7 +271,7 @@ function drawOrder(data){
 }
 async function lookupOrder(event){
  event.preventDefault();const orderId=clean(el.orderId.value);if(!/^[0-9]{12,30}$/.test(orderId)){showMessage("กรุณากรอก Order ID เป็นตัวเลข 12–30 หลัก","error");return}
- el.lookup.disabled=true;el.results.hidden=true;order=null;document.body.dataset.brandScope="fila";byId("movember-panel").hidden=true;byId("hero-eyebrow").textContent="— บริการหลังการขาย";setStep(1);showMessage("กำลังตรวจสอบคำสั่งซื้อ...");
+ el.lookup.disabled=true;el.results.hidden=true;order=null;document.body.dataset.brandScope="fila";byId("movember-panel").hidden=true;byId("pagani-panel").hidden=true;byId("hero-eyebrow").textContent="— บริการหลังการขาย";setStep(1);showMessage("กำลังตรวจสอบคำสั่งซื้อ...");
  try{const res=await callApi("lookup",{orderId});if(!res.order||typeof res.order!=="object")throw new Error("ข้อมูลคำสั่งซื้อไม่ถูกต้อง");drawOrder(res.order)}catch(e){showMessage(e.message||"ตรวจสอบคำสั่งซื้อไม่สำเร็จ","error")}finally{el.lookup.disabled=false}
 }
 async function registerOrder(event){
